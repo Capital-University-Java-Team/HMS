@@ -17,8 +17,8 @@ public class Doctor extends User {
 
     public void addNewAppointment(Appointment newAppt) {
         DomainException.requireNonNull(newAppt, "Appointment is required.");
-        if (hasActiveAppointmentAt(newAppt.getDate())) {
-            throw new DomainException("Dr. " + getName() + " already has an appointment at " + newAppt.getDate() + ".");
+        if (hasActiveAppointmentAt(newAppt.getDateTime())) {
+            throw new DomainException("Dr. " + getName() + " already has an appointment at " + newAppt.getDateTime() + ".");
         }
         appointments.add(newAppt);
     }
@@ -41,7 +41,7 @@ public class Doctor extends User {
 
     private boolean hasActiveAppointmentAt(LocalDateTime date) {
         for (Appointment appt : appointments) {
-            if (appt.getStatus() != AppointmentStatus.CANCELED && appt.getDate().equals(date)) {
+            if (appt.getStatus() != AppointmentStatus.CANCELED && appt.getDateTime().equals(date)) {
                 return true;
             }
         }

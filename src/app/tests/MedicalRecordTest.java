@@ -50,11 +50,11 @@ public class MedicalRecordTest {
             LocalDateTime newDate = LocalDateTime.of(2026, 11, 26,0,0,0);
             MedicalRecord record = new MedicalRecord("REC-101", "APT-1", "DOC-1", "PAT-1", oldDate, "Old Symptoms", "Old Diagnosis");
 
-            assertThrows(DomainException.class, () -> record.updateConsultation("   ", "New Diagnosis", newDate));
-            assertThrows(DomainException.class, () -> record.updateConsultation("New Symptoms", null, newDate));
-            assertThrows(DomainException.class, () -> record.updateConsultation("New Symptoms", "New Diagnosis", null));
+            assertThrows(DomainException.class, () -> record.updateConsultationDetails("   ", "New Diagnosis", newDate));
+            assertThrows(DomainException.class, () -> record.updateConsultationDetails("New Symptoms", null, newDate));
+            assertThrows(DomainException.class, () -> record.updateConsultationDetails("New Symptoms", "New Diagnosis", null));
 
-            record.updateConsultation("  Updated Symptoms  ", "  Updated Diagnosis  ", newDate);
+            record.updateConsultationDetails("  Updated Symptoms  ", "  Updated Diagnosis  ", newDate);
             assertEquals("Updated Symptoms", record.getSymptoms(), "Symptoms updated and trimmed");
             assertEquals("Updated Diagnosis", record.getDiagnosis(), "Diagnosis updated and trimmed");
             assertEquals(newDate, record.getVisitDate(), "Visit date updated");

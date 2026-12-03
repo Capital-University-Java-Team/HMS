@@ -2,7 +2,7 @@ package app.tests;
 
 import app.domain.DomainException;
 import app.domain.MedicalRecord;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import static app.tests.TestSupport.*;
 
@@ -12,7 +12,7 @@ public class MedicalRecordTest {
         System.out.println("=== Running MedicalRecord Unit Tests ===\n");
 
         suite.runTest("New MedicalRecord generates 8-char ID and trims fields", () -> {
-            LocalDate date = LocalDate.of(2026, 11, 26);
+            LocalDateTime date = LocalDateTime.of(2026, 11, 26,0,0,0);
             MedicalRecord record = new MedicalRecord("  APT-1  ", "  DOC-1  ", "  PAT-1  ", date, "  Fever, cough  ", "  Flu  ");
 
             assertTrue(record.getId() != null && record.getId().length() == 8, "8-char ID generated");
@@ -25,7 +25,7 @@ public class MedicalRecordTest {
         });
 
         suite.runTest("Load existing MedicalRecord preserves ID and fields", () -> {
-            LocalDate date = LocalDate.of(2026, 10, 15);
+            LocalDateTime date = LocalDateTime.of(2026, 10, 15,0,0,0);
             MedicalRecord record = new MedicalRecord("REC-101", "APT-1", "DOC-1", "PAT-1", date, "Headache", "Migraine");
 
             assertEquals("REC-101", record.getId(), "Loaded ID preserved");
@@ -35,7 +35,7 @@ public class MedicalRecordTest {
         });
 
         suite.runTest("Reject null or blank required fields with DomainException", () -> {
-            LocalDate date = LocalDate.now();
+            LocalDateTime date = LocalDateTime.now();
             assertThrows(DomainException.class, () -> new MedicalRecord("  ", "APT-1", "DOC-1", "PAT-1", date, "Symptoms", "Diagnosis"));
             assertThrows(DomainException.class, () -> new MedicalRecord("  ", "DOC-1", "PAT-1", date, "Symptoms", "Diagnosis"));
             assertThrows(DomainException.class, () -> new MedicalRecord("APT-1", null, "PAT-1", date, "Symptoms", "Diagnosis"));
@@ -46,22 +46,22 @@ public class MedicalRecordTest {
         });
 
         suite.runTest("Update consultation details updates fields and validates inputs", () -> {
-            LocalDate oldDate = LocalDate.of(2026, 11, 1);
-            LocalDate newDate = LocalDate.of(2026, 11, 26);
+            LocalDateTime oldDate = LocalDateTime.of(2026, 11, 1,0,0,0);
+            LocalDateTime newDate = LocalDateTime.of(2026, 11, 26,0,0,0);
             MedicalRecord record = new MedicalRecord("REC-101", "APT-1", "DOC-1", "PAT-1", oldDate, "Old Symptoms", "Old Diagnosis");
 
-            assertThrows(DomainException.class, () -> record.updateConsultationDetails("   ", "New Diagnosis", newDate));
-            assertThrows(DomainException.class, () -> record.updateConsultationDetails("New Symptoms", null, newDate));
-            assertThrows(DomainException.class, () -> record.updateConsultationDetails("New Symptoms", "New Diagnosis", null));
+            assertThrows(DomainException.class, () -> record.updateConsultation("   ", "New Diagnosis", newDate));
+            assertThrows(DomainException.class, () -> record.updateConsultation("New Symptoms", null, newDate));
+            assertThrows(DomainException.class, () -> record.updateConsultation("New Symptoms", "New Diagnosis", null));
 
-            record.updateConsultationDetails("  Updated Symptoms  ", "  Updated Diagnosis  ", newDate);
+            record.updateConsultation("  Updated Symptoms  ", "  Updated Diagnosis  ", newDate);
             assertEquals("Updated Symptoms", record.getSymptoms(), "Symptoms updated and trimmed");
             assertEquals("Updated Diagnosis", record.getDiagnosis(), "Diagnosis updated and trimmed");
             assertEquals(newDate, record.getVisitDate(), "Visit date updated");
         });
 
         suite.runTest("toString formats medical record details properly", () -> {
-            LocalDate date = LocalDate.of(2026, 11, 26);
+            LocalDateTime date = LocalDateTime.of(2026, 11, 26,0,0,0);
             MedicalRecord record = new MedicalRecord("REC-101", "APT-1", "DOC-1", "PAT-1", date, "Fever", "Cold");
 
             String expected = "[REC-101] Date: 2026-11-26 | Patient: PAT-1 | Doctor: DOC-1 | Symptoms: Fever | Diagnosis: Cold";

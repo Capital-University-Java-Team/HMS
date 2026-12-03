@@ -27,7 +27,7 @@ public class Appointment {
         this.status = AppointmentStatus.SCHEDULED;
         
     }
-       
+    
     
     private void validateFutureDate(LocalDateTime dateTime) {
 

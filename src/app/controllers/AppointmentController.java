@@ -1,6 +1,5 @@
 package app.controllers;
 
-
 import app.domain.*;
 import app.storage.AppointmentRepository;
 import app.storage.UserRepository;
@@ -13,20 +12,17 @@ public class AppointmentController {
 
     private final User currentUser;
     private final AppointmentRepository appointmentRepository;
-    private final UserRepository userRepository;
     private final Clock clock;
     
     private String statusMessage = "";
     private boolean isError = false ; 
     
     
-    AppointmentController(User currentUser, AppointmentRepository appointmentRepository, UserRepository userRepository, Clock clock){
+    public AppointmentController(User currentUser, AppointmentRepository appointmentRepository, Clock clock){
         
         this.currentUser = DomainException.requireNonNull(currentUser, "Current user is required.");
 
         this.appointmentRepository = DomainException.requireNonNull(appointmentRepository, "Appointment repository is required.");
-
-        this.userRepository = DomainException.requireNonNull(userRepository, "User repository is required.");
 
         this.clock = DomainException.requireNonNull(clock, "Clock is required.");
     }
@@ -74,7 +70,7 @@ public class AppointmentController {
             
             //Check permissions
             if (!canManageDoctorSchedule(doctor.getId())){
-                throw new DomainException("You are not allowed to manage this doctor's schudeule.");
+                throw new DomainException("You are not allowed to manage this doctor's schedule.");
             }
             
             LocalDateTime requestedTime = validateDateTime(date , hour);
@@ -188,7 +184,7 @@ public class AppointmentController {
         }
     }
     
-    public List<Appointment> getDoctorConsultation(String doctorId) {
+    public List<Appointment> getDoctorConsultations(String doctorId) {
         
         //patient cannot access doctor consultations
         if (currentUser.getRole() == Role.PATIENT){

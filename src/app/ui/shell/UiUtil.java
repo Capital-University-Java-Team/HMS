@@ -9,37 +9,142 @@ import java.util.function.Function;
 
 public final class UiUtil {
     public static final Color PRIMARY = new Color(0x0F766E);
+    public static final Color PRIMARY_DARK = new Color(0x0B5C56);
     public static final Color DANGER = new Color(0xC0392B);
     public static final Color SUCCESS = new Color(0x1E8449);
+    public static final Color BORDER = new Color(0xD0D7DE);
+    public static final Color MUTED = new Color(0x6B7785);
 
     private UiUtil() {}
 
-    // ---------- status label
-    /** Shows a controller message: green on success, red on error. */
+    // ---------- buttons (FlatLaf style strings; harmless if FlatLaf isn't installed)
+    public static JButton primary(JButton b) {
+        b.putClientProperty("FlatLaf.style",
+                "background:#0F766E; foreground:#FFFFFF; hoverBackground:#0B5C56; "
+                        + "pressedBackground:#094A45; borderWidth:0; focusWidth:0; font:bold");
+        return b;
+    }
+
+    public static JButton danger(JButton b) {
+        b.putClientProperty("FlatLaf.style",
+                "foreground:#C0392B; borderColor:#C0392B; hoverBackground:#FDECEA");
+        return b;
+    }
+
+    public static JButton topBarButton(JButton b) {
+        b.putClientProperty("FlatLaf.style",
+                "background:#0B5C56; foreground:#FFFFFF; hoverBackground:#094A45; "
+                        + "pressedBackground:#073B37; borderWidth:0; focusWidth:0");
+        return b;
+    }
+
+    // ---------- labels
     public static void showStatus(JLabel label, String message, boolean error) {
         label.setForeground(error ? DANGER : SUCCESS);
         label.setText(message);
     }
 
-    // ---------- tables
-    /**
-     * Configures a JTable dropped in the designer: sets the model, row height,
-     * single selection, click-to-sort headers and column widths.
-     * Call it in the constructor, after initComponents().
-     */
-    public static void setupTable(JTable table, ListTableModel<?> model, int... widths) {
-        table.setModel(model);
-        table.setRowHeight(26);
-        table.setAutoCreateRowSorter(true);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.getTableHeader().setReorderingAllowed(false);
-        table.setFillsViewportHeight(true);
-        for (int i = 0; i < widths.length && i < table.getColumnCount(); i++) {
-            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
-        }
+    public static JLabel sectionTitle(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(l.getFont().deriveFont(Font.BOLD, 14f));
+        l.setForeground(PRIMARY_DARK);
+        return l;
     }
 
-    /** Colors the appointment status text: SCHEDULED blue, COMPLETED green, CANCELED red. */
+    // ---------- layout helpers
+    public static JPanel formPanel() {
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER),
+                BorderFactory.createEmptyBorder(12, 12, 12, 12)));
+        return p;
+    }
+
+    /** Vertical stack, left aligned. */
+    public static JPanel vbox(int gap, JComponent... items) {
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        for (int i = 0; i < items.length; i++) {
+            items[i].setAlignmentX(Component.LEFT_ALIGNMENT);
+            p.add(items[i]);
+            if (i < items.length - 1) p.add(Box.createVerticalStrut(gap));
+        }
+        return p;
+    }
+
+    /** Horizontal row, left aligned. */
+    public static JPanel hbox(int gap, JComponent... items) {
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.X_AXIS));
+        for (int i = 0; i < items.length; i++) {
+            p.add(items[i]);
+            if (i < items.length - 1) p.add(Box.createHorizontalStrut(gap));
+        }
+        p.add(Box.createHorizontalGlue());
+        return p;
+    }
+
+    public static JPanel form() {
+        return new JPanel(new GridBagLayout());
+    }
+
+    public static void addRow(JPanel form, int row, String label, JComponent field) {
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridy = row;
+        c.insets = new Insets(4, 4, 4, 10);
+
+        c.gridx = 0;
+        c.anchor = field instanceof JScrollPane ? GridBagConstraints.NORTHWEST : GridBagConstraints.WEST;
+        form.add(new JLabel(label), c);
+
+        c.gridx = 1;
+        c.anchor = GridBagConstraints.WEST;
+        form.add(field, c);
+
+        c.gridx = 2;
+        c.weightx = 1;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        form.add(Box.createHorizontalGlue(), c);   // keeps the form left-aligned
+    }
+
+    public static JPanel searchBar(JTextField field, String prompt, Runnable onSearch) {
+        field.putClientProperty("JTextField.placeholderText", prompt);
+        JButton go = primary(new JButton("Search"));
+        go.addActionListener(e -> onSearch.run());
+        field.addActionListener(e -> onSearch.run());
+        JPanel p = new JPanel(new BorderLayout(8, 0));
+        p.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        p.add(field, BorderLayout.CENTER);
+        p.add(go, BorderLayout.EAST);
+        return p;
+    }
+
+    // ---------- tables
+    public static <T> JTable table(ListTableModel<T> model, int... widths) {
+        JTable t = new JTable(model);
+        t.setRowHeight(28);
+        t.setAutoCreateRowSorter(true);
+        t.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        t.setShowVerticalLines(false);
+        t.setFillsViewportHeight(true);
+        t.getTableHeader().setReorderingAllowed(false);
+        for (int i = 0; i < widths.length && i < t.getColumnCount(); i++) {
+            t.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+        return t;
+    }
+
+    public static JComponent tableWrap(JTable t, int top) {
+        JScrollPane sp = new JScrollPane(t);
+        sp.setBorder(BorderFactory.createLineBorder(BORDER));
+        JPanel p = new JPanel(new BorderLayout());
+        p.setBorder(BorderFactory.createEmptyBorder(top, 10, 10, 10));
+        p.add(sp, BorderLayout.CENTER);
+        return p;
+    }
+
+    /** Colors the appointment status text. */
     public static DefaultTableCellRenderer statusRenderer() {
         return new DefaultTableCellRenderer() {
             @Override
@@ -60,7 +165,6 @@ public final class UiUtil {
     }
 
     // ---------- combo boxes
-    /** Renderer that shows each item as text built by f. Use: box.setRenderer(UiUtil.<Doctor>renderer(d -> ...)) */
     @SuppressWarnings("unchecked")
     public static <T> ListCellRenderer<Object> renderer(Function<T, String> f) {
         return new DefaultListCellRenderer() {
@@ -80,7 +184,6 @@ public final class UiUtil {
         box.setSelectedIndex(-1);
     }
 
-    /** Typed access to the selected item (null if none). */
     @SuppressWarnings("unchecked")
     public static <T> T selected(JComboBox<T> box) {
         return (T) box.getSelectedItem();

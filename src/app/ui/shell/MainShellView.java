@@ -4,9 +4,9 @@ import app.controllers.*;
 import app.domain.Role;
 import app.domain.User;
 import app.storage.*;
-import app.ui.admin.AdminView;
-import app.ui.appointments.AppointmentsView;
-import app.ui.records.RecordsView;
+// import app.ui.admin.AdminView;
+// import app.ui.appointments.AppointmentsView;
+// import app.ui.records.RecordsView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -50,15 +50,15 @@ public class MainShellView extends JPanel {
         // ---- tabs by role
         JTabbedPane tabs = new JTabbedPane();
 
-        AppointmentController apptCtrl = new AppointmentController(user, apptRepo, clock);
-        tabs.addTab("Appointments", new AppointmentsView(user, apptCtrl, apptRepo, userRepo));
-
-        MedicalRecordController recCtrl = new MedicalRecordController(user, recordRepo);
-        tabs.addTab("Medical Records", new RecordsView(user, recCtrl, apptRepo, userRepo));
+        // AppointmentController apptCtrl = new AppointmentController(user, apptRepo, clock);
+        // tabs.addTab("Appointments", new AppointmentsView(user, apptCtrl, apptRepo, userRepo));
+        
+        // MedicalRecordController recCtrl = new MedicalRecordController(user, recordRepo);
+        // tabs.addTab("Medical Records", new RecordsView(user, recCtrl, apptRepo, userRepo));
 
         if (user.getRole() == Role.ADMIN) {
-            AdminController adminCtrl = new AdminController(user, userRepo, deptRepo, apptRepo, recordRepo, clock);
-            tabs.addTab("Administration", new AdminView(adminCtrl));
+            // AdminController adminCtrl = new AdminController(user, userRepo, deptRepo, apptRepo, recordRepo, clock);
+            // tabs.addTab("Administration", new AdminView(adminCtrl));
         }
         add(tabs, BorderLayout.CENTER);
     }

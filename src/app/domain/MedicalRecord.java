@@ -1,6 +1,6 @@
 package app.domain;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
 import app.domain.*;
@@ -10,11 +10,11 @@ public class MedicalRecord {
   private final String appointmentId;
   private final String patientId;
   private final String doctorId;
-  private LocalDateTime visitDate;
+  private LocalDate visitDate;
   private String symptoms;
   private String diagnosis;
 
-  public MedicalRecord(String appointmentId, String patientId, String doctorIds, LocalDateTime visitDate, String symptoms, String diagnosis) {
+  public MedicalRecord(String appointmentId, String patientId, String doctorIds, LocalDate visitDate, String symptoms, String diagnosis) {
     this(
         UUID.randomUUID().toString().substring(0, 8),
         appointmentId,
@@ -26,7 +26,7 @@ public class MedicalRecord {
       );
   }
 
-  public MedicalRecord(String id, String appointmentId, String patientId, String doctorIds, LocalDateTime visitDate, String symptoms, String diagnosis) {
+  public MedicalRecord(String id, String appointmentId, String patientId, String doctorIds, LocalDate visitDate, String symptoms, String diagnosis) {
     this.id = DomainException.requireNonBlank(id, "Enter medical record id you stuped");
     this.patientId = DomainException.requireNonBlank(patientId, "Enter patient id you stuped");
     this.doctorId = DomainException.requireNonBlank(doctorIds, "Enter doctor ids you stuped");
@@ -36,7 +36,7 @@ public class MedicalRecord {
     this.appointmentId = DomainException.requireNonBlank(appointmentId, "Enter appointment id you stuped");
   }
 
-  public void updateConsultationDetails(String newSymptoms, String newDiagnosis, LocalDateTime newVisitDate) {
+  public void updateConsultationDetails(String newSymptoms, String newDiagnosis, LocalDate newVisitDate) {
     this.symptoms = DomainException.requireNonBlank(newSymptoms, "Enter patient newSymptoms you stuped");
     this.diagnosis = DomainException.requireNonBlank(newDiagnosis, "Enter patient newDiagnosis you stuped");
     this.visitDate = DomainException.requireNonNull(newVisitDate, "Enter patient newVisitDate you stuped");
@@ -58,7 +58,7 @@ public class MedicalRecord {
     return patientId;
   }
 
-  public LocalDateTime getVisitDate() {
+  public LocalDate getVisitDate() {
     return visitDate;
   }
 

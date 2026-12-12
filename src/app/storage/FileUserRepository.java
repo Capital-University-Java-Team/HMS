@@ -21,9 +21,10 @@ public class FileUserRepository implements UserRepository {
         boolean existed = Files.exists(file);
         this.file = FileStoreCodec.ensureFile(file);
         if (!existed) {
-            save(new Admin("admin-1", "System Admin", "3812", "1234"));
-            save(new Doctor("D01", "Ahmed", "381231", "1234", "Cardiology", "DEPT1"));
-            save(new Patient("P01", "Ali", "381231", "1234"));
+            save(new Admin("admin-1", "System Admin", "918183", "1234"));
+            save(new Employee("employee-1", "Omar", "183918", "1234"));
+            save(new Patient("patient-1", "Ali", "381392", "1234"));
+            save(new Doctor("doctor-1", "Ahmed", "529371", "1234", "Cardiology", "DEPT1"));
         }
     }
 

@@ -70,23 +70,65 @@ public class AdminController {
         return true;
     }
 
-    // DE USER OP
+    // ID LOOKUP HELPERS
 
-    public void saveUser(Role role, String id, String name,
-                         String phone, String password,
-                         String speciality) {
+    private User findUserById(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+
+        String cleanId = id.trim();
+
+        User user = userRepo.findById(cleanId).orElse(null);
+
+        if (user != null) {
+            return user;
+        }
+
+        return userRepo.findAll().stream()
+                .filter(u -> u.getId() != null
+                        && u.getId().trim().equalsIgnoreCase(cleanId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private Department findDepartmentById(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+
+        String cleanId = id.trim();
+
+        Department department =
+                deptRepo.findById(cleanId).orElse(null);
+
+        if (department != null) {
+            return department;
+        }
+
+        return deptRepo.findAll().stream()
+                .filter(d -> d.getId() != null
+                        && d.getId().trim().equalsIgnoreCase(cleanId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    // USER OPERATIONS
+
+    public void createUser(Role role, String id, String name,
+                           String phone, String password,
+                           String speciality) {
 
         if (!ensureAdmin()) return;
 
         try {
-            DomainException.requireNonNull(role, "Role is required.");
             String cleanId = DomainException.requireNonBlank(
                     id, "User ID is required.");
-            User existing = userRepo.findById(cleanId).orElse(null);
 
-            if (existing != null && existing.getRole() != role) {
-                throw new DomainException(
-                        "Existing user role cannot be changed.");
+            DomainException.requireNonNull(role, "Role is required.");
+
+            if (findUserById(cleanId) != null) {
+                throw new DomainException("User ID already exists.");
             }
 
             User user;
@@ -101,16 +143,9 @@ public class AdminController {
                     break;
 
                 case DOCTOR:
-                    String departmentId = null;
-
-                    if (existing instanceof Doctor) {
-                        departmentId =
-                                ((Doctor) existing).getDepartmentId();
-                    }
-
                     user = new Doctor(
                             cleanId, name, phone, password,
-                            speciality, departmentId);
+                            speciality, null);
                     break;
 
                 case PATIENT:
@@ -122,7 +157,73 @@ public class AdminController {
             }
 
             userRepo.save(user);
-            succeed("User saved successfully.");
+            succeed("Created user " + cleanId + ".");
+
+        } catch (DomainException e) {
+            fail(e.getMessage());
+        }
+    }
+
+    public void updateUser(Role role, String id, String name,
+                           String phone, String password,
+                           String speciality) {
+
+        if (!ensureAdmin()) return;
+
+        try {
+            String cleanId = DomainException.requireNonBlank(
+                    id, "User ID is required.");
+
+            User existing = findUserById(cleanId);
+
+            if (existing == null) {
+                throw new DomainException("User not found.");
+            }
+
+            if (role != null && existing.getRole() != role) {
+                throw new DomainException(
+                        "Existing user role cannot be changed.");
+            }
+
+            Role actualRole = existing.getRole();
+            String canonicalId = existing.getId();
+
+            User user;
+
+            switch (actualRole) {
+                case ADMIN:
+                    user = new Admin(
+                            canonicalId, name, phone, password);
+                    break;
+
+                case EMPLOYEE:
+                    user = new Employee(
+                            canonicalId, name, phone, password);
+                    break;
+
+                case DOCTOR:
+                    Doctor existingDoctor = (Doctor) existing;
+
+                    user = new Doctor(
+                            canonicalId,
+                            name,
+                            phone,
+                            password,
+                            speciality,
+                            existingDoctor.getDepartmentId());
+                    break;
+
+                case PATIENT:
+                    user = new Patient(
+                            canonicalId, name, phone, password);
+                    break;
+
+                default:
+                    throw new DomainException("Invalid user role.");
+            }
+
+            userRepo.save(user);
+            succeed("Updated user " + canonicalId + ".");
 
         } catch (DomainException e) {
             fail(e.getMessage());
@@ -132,17 +233,21 @@ public class AdminController {
     public void deleteUser(String userId) {
         if (!ensureAdmin()) return;
 
+        if (userId == null || userId.isBlank()) {
+            fail("User ID is required.");
+            return;
+        }
+
+        String cleanId = userId.trim();
+
+        if (cleanId.equals(currentUser.getId())) {
+            fail("You cannot delete your own account.");
+            return;
+        }
+
         try {
-            String cleanId = DomainException.requireNonBlank(
-                    userId, "User ID is required.");
-
-            if (cleanId.equals(currentUser.getId())) {
-                throw new DomainException(
-                        "You cannot delete your own account.");
-            }
-
             userRepo.deleteById(cleanId);
-            succeed("User deleted successfully.");
+            succeed("Deleted user " + cleanId + ".");
 
         } catch (DomainException e) {
             fail(e.getMessage());
@@ -154,7 +259,7 @@ public class AdminController {
             return userRepo.findAll();
         }
 
-        return userRepo.searchByNameOrId(query.trim());
+        return userRepo.searchByNameOrId(query);
     }
 
     public List<Doctor> getAllDoctors() {
@@ -164,19 +269,53 @@ public class AdminController {
                 .collect(Collectors.toList());
     }
 
-    // DEPARTMENT OP
+    // DEPARTMENT OPERATIONS
 
-    public void saveDepartment(String id, String name,
-                               String requiredSpeciality) {
+    public void createDepartment(String id, String name,
+                                 String requiredSpeciality) {
 
         if (!ensureAdmin()) return;
 
         try {
-            Department department =
-                    new Department(id, name, requiredSpeciality);
+            String cleanId = DomainException.requireNonBlank(
+                    id, "Department ID is required.");
+
+            if (findDepartmentById(cleanId) != null) {
+                throw new DomainException(
+                        "Department ID already exists.");
+            }
+
+            Department department = new Department(
+                    cleanId, name, requiredSpeciality);
 
             deptRepo.save(department);
-            succeed("Department saved successfully.");
+            succeed("Created department " + cleanId + ".");
+
+        } catch (DomainException e) {
+            fail(e.getMessage());
+        }
+    }
+
+    public void updateDepartment(String id, String name,
+                                 String requiredSpeciality) {
+
+        if (!ensureAdmin()) return;
+
+        try {
+            String cleanId = DomainException.requireNonBlank(
+                    id, "Department ID is required.");
+
+            Department existing = findDepartmentById(cleanId);
+
+            if (existing == null) {
+                throw new DomainException("Department not found.");
+            }
+
+            Department department = new Department(
+                    existing.getId(), name, requiredSpeciality);
+
+            deptRepo.save(department);
+            succeed("Updated department " + existing.getId() + ".");
 
         } catch (DomainException e) {
             fail(e.getMessage());
@@ -186,12 +325,16 @@ public class AdminController {
     public void deleteDepartment(String deptId) {
         if (!ensureAdmin()) return;
 
-        try {
-            String cleanId = DomainException.requireNonBlank(
-                    deptId, "Department ID is required.");
+        if (deptId == null || deptId.isBlank()) {
+            fail("Department ID is required.");
+            return;
+        }
 
+        String cleanId = deptId.trim();
+
+        try {
             deptRepo.deleteById(cleanId);
-            succeed("Department deleted successfully.");
+            succeed("Deleted department " + cleanId + ".");
 
         } catch (DomainException e) {
             fail(e.getMessage());
@@ -203,47 +346,57 @@ public class AdminController {
             return deptRepo.findAll();
         }
 
-        return deptRepo.searchByNameOrId(query.trim());
+        return deptRepo.searchByNameOrId(query);
     }
+
+    // DOCTOR ASSIGNMENT
 
     public void assignDoctorToDepartment(String doctorId,
                                          String deptId) {
 
         if (!ensureAdmin()) return;
 
+        if (doctorId == null || doctorId.isBlank()
+                || deptId == null || deptId.isBlank()) {
+            fail("Please select both a Doctor and a Department.");
+            return;
+        }
+
+        User user = findUserById(doctorId.trim());
+
+        if (user == null) {
+            fail("Doctor not found.");
+            return;
+        }
+
+        if (!(user instanceof Doctor)) {
+            fail("The selected user is not a doctor.");
+            return;
+        }
+
+        Department department =
+                findDepartmentById(deptId.trim());
+
+        if (department == null) {
+            fail("Department not found.");
+            return;
+        }
+
         try {
-            String cleanDoctorId = DomainException.requireNonBlank(
-                    doctorId, "Doctor ID is required.");
-
-            String cleanDeptId = DomainException.requireNonBlank(
-                    deptId, "Department ID is required.");
-
-            User user = userRepo.findById(cleanDoctorId)
-                    .orElseThrow(() ->
-                            new DomainException("Doctor not found."));
-
-            if (!(user instanceof Doctor)) {
-                throw new DomainException(
-                        "The selected user is not a doctor.");
-            }
-
-            Department department = deptRepo.findById(cleanDeptId)
-                    .orElseThrow(() ->
-                            new DomainException("Department not found."));
-
             Doctor doctor = (Doctor) user;
 
             doctor.assignToDepartment(department);
             userRepo.save(doctor);
 
-            succeed("Doctor assigned to department successfully.");
+            succeed("Assigned " + doctor.getName()
+                    + " to " + department.getName() + ".");
 
         } catch (DomainException e) {
             fail(e.getMessage());
         }
     }
 
-    // REPORT OP
+    // REPORT OPERATIONS
 
     public Report generateAppointmentReport(
             String doctorId,
@@ -253,21 +406,21 @@ public class AdminController {
 
         if (!ensureAdmin()) return null;
 
-        try {
-            if (fromDate != null && toDate != null
-                    && fromDate.isAfter(toDate)) {
-                throw new DomainException(
-                        "From date cannot be after to date.");
-            }
+        if (fromDate != null && toDate != null
+                && fromDate.isAfter(toDate)) {
+            fail("From date cannot be after to date.");
+            return null;
+        }
 
+        try {
             List<Appointment> appointments =
                     appointmentRepo.findAll();
 
             List<Appointment> filtered = appointments.stream()
                     .filter(a -> doctorId == null || doctorId.isBlank()
-                            || a.getDoctorId().equalsIgnoreCase(
-                            doctorId.trim()))
-                    .filter(a -> status == null || a.getStatus() == status)
+                            || a.getDoctorId().equals(doctorId.trim()))
+                    .filter(a -> status == null
+                            || a.getStatus() == status)
                     .filter(a -> fromDate == null
                             || !a.getDateTime().toLocalDate()
                             .isBefore(fromDate))
@@ -277,11 +430,7 @@ public class AdminController {
                     .collect(Collectors.toList());
 
             List<String> lines = filtered.stream()
-                    .map(a -> "Appointment " + a.getId()
-                            + " | Doctor: " + a.getDoctorId()
-                            + " | Patient: " + a.getPatientId()
-                            + " | Date: " + a.getDateTime()
-                            + " | Status: " + a.getStatus())
+                    .map(Appointment::toString)
                     .collect(Collectors.toList());
 
             Report report = new Report(
@@ -291,7 +440,9 @@ public class AdminController {
                     "Total appointments: " + filtered.size(),
                     lines);
 
-            succeed("Appointment report generated successfully.");
+            succeed("Generated appointment report ["
+                    + report.getId() + "].");
+
             return report;
 
         } catch (DomainException e) {
@@ -337,7 +488,9 @@ public class AdminController {
                             + lines.size() + " doctors.",
                     lines);
 
-            succeed("Doctor workload report generated successfully.");
+            succeed("Generated doctor workload report ["
+                    + report.getId() + "].");
+
             return report;
 
         } catch (DomainException e) {
@@ -362,11 +515,7 @@ public class AdminController {
                     .collect(Collectors.toList());
 
             List<String> lines = filtered.stream()
-                    .map(r -> "Record: " + r.getId()
-                            + " | Patient: " + r.getPatientId()
-                            + " | Doctor: " + r.getDoctorId()
-                            + " | Diagnosis: " + r.getDiagnosis()
-                            + " | Visit date: " + r.getVisitDate())
+                    .map(MedicalRecord::toString)
                     .collect(Collectors.toList());
 
             Report report = new Report(
@@ -376,7 +525,9 @@ public class AdminController {
                     "Total patient records: " + filtered.size(),
                     lines);
 
-            succeed("Patient records report generated successfully.");
+            succeed("Generated patient records report ["
+                    + report.getId() + "].");
+
             return report;
 
         } catch (DomainException e) {
@@ -385,4 +536,3 @@ public class AdminController {
         }
     }
 }
-

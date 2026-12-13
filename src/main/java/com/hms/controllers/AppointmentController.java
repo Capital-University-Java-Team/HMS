@@ -4,9 +4,6 @@ import com.hms.domain.*;
 import com.hms.storage.AppointmentRepository;
 import com.hms.storage.UserRepository;
 
-import java.time.*;
-import java.util.*;
-import java.util.stream.Collectors;
 
 public class AppointmentController {
 

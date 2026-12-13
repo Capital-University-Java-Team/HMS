@@ -24,7 +24,7 @@ public class FileUserRepository implements UserRepository {
             save(new Admin("admin-1", "System Admin", "918183", "1234"));
             save(new Employee("employee-1", "Omar", "183918", "1234"));
             save(new Patient("patient-1", "Ali", "381392", "1234"));
-            save(new Doctor("doctor-1", "Ahmed", "529371", "1234", "Cardiology", "DEPT1"));
+            save(new Doctor("doctor-1", "Ahmed", "529371", "1234", "Cardiology", null));
         }
     }
 

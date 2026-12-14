@@ -4,9 +4,9 @@ import com.hms.controllers.*;
 import com.hms.domain.Role;
 import com.hms.domain.User;
 import com.hms.storage.*;
-// import app.ui.admin.AdminView;
-// import app.ui.appointments.AppointmentsView;
-// import app.ui.records.RecordsView;
+import com.hms.ui.admin.AdminView;
+import com.hms.ui.appointments.AppointmentsView;
+import com.hms.ui.records.RecordsView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -30,8 +30,8 @@ public class MainShellView extends JPanel {
         who.setFont(who.getFont().deriveFont(Font.BOLD));
         updateWho();
 
-        JButton profile = new JButton("My Profile");
-        JButton logout = new JButton("Logout");
+        JButton profile = UiUtil.topBarButton(new JButton("My Profile"));
+        JButton logout = UiUtil.topBarButton(new JButton("Logout"));
         profile.addActionListener(e -> showProfileDialog());
         logout.addActionListener(e -> { auth.logout(); onLogout.run(); });
 
@@ -50,15 +50,15 @@ public class MainShellView extends JPanel {
         // ---- tabs by role
         JTabbedPane tabs = new JTabbedPane();
 
-        // AppointmentController apptCtrl = new AppointmentController(user, apptRepo, clock);
-        // tabs.addTab("Appointments", new AppointmentsView(user, apptCtrl, apptRepo, userRepo));
-        
-        // MedicalRecordController recCtrl = new MedicalRecordController(user, recordRepo);
-        // tabs.addTab("Medical Records", new RecordsView(user, recCtrl, apptRepo, userRepo));
+        AppointmentController apptCtrl = new AppointmentController(user, apptRepo, clock);
+        tabs.addTab("Appointments", new AppointmentsView(user, apptCtrl, apptRepo, userRepo));
+
+        MedicalRecordController recCtrl = new MedicalRecordController(user, recordRepo, apptRepo);
+        tabs.addTab("Medical Records", new RecordsView(user, recCtrl, apptRepo, userRepo));
 
         if (user.getRole() == Role.ADMIN) {
-            // AdminController adminCtrl = new AdminController(user, userRepo, deptRepo, apptRepo, recordRepo, clock);
-            // tabs.addTab("Administration", new AdminView(adminCtrl));
+            AdminController adminCtrl = new AdminController(user, userRepo, deptRepo, apptRepo, recordRepo, clock);
+            tabs.addTab("Administration", new AdminView(adminCtrl));
         }
         add(tabs, BorderLayout.CENTER);
     }
@@ -71,17 +71,13 @@ public class MainShellView extends JPanel {
         JTextField name = new JTextField(user.getName(), 20);
         JTextField phone = new JTextField(user.getPhone() == null ? "" : user.getPhone(), 20);
         JPasswordField pw = new JPasswordField(20);
-        pw.setToolTipText("New password (required)");
+        pw.putClientProperty("JTextField.placeholderText", "New password (required)");
 
-        JPanel g = new JPanel(new GridLayout(0, 2, 10, 8));
-        g.add(new JLabel("ID"));
-        g.add(new JLabel(user.getId()));
-        g.add(new JLabel("Name"));
-        g.add(name);
-        g.add(new JLabel("Phone"));
-        g.add(phone);
-        g.add(new JLabel("New password"));
-        g.add(pw);
+        JPanel g = UiUtil.form();
+        UiUtil.addRow(g, 0, "ID", new JLabel(user.getId()));
+        UiUtil.addRow(g, 1, "Name", name);
+        UiUtil.addRow(g, 2, "Phone", phone);
+        UiUtil.addRow(g, 3, "Password", pw);
 
         int result = JOptionPane.showConfirmDialog(this, g, "My Profile",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);

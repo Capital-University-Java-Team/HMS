@@ -99,5 +99,18 @@ public class Appointment {
         return status ;
     }
 
+    
+    @Override
+    public String toString() {
+        return "Appointment{" +
+                "id='" + id + '\'' +
+                ", patientId='" + patientId + '\'' +
+                ", doctorId='" + doctorId + '\'' +
+                ", dateTime=" + dateTime +
+                ", status=" + status +
+                '}';
+    }
+
+
 }
 

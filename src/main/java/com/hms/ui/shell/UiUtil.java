@@ -3,6 +3,8 @@ package com.hms.ui.shell;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
+import java.awt.event.HierarchyEvent;
+
 import java.util.List;
 import java.util.Vector;
 import java.util.function.Function;
@@ -17,6 +19,19 @@ public final class UiUtil {
 
     private UiUtil() {}
 
+
+    /**
+     * Runs r every time the component becomes visible (for example when its tab
+     * is selected).
+     */
+    public static void onShown(JComponent c, Runnable r) {
+        c.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && c.isShowing()) {
+                r.run();
+            }
+        });
+    }
+    
     // ---------- buttons (FlatLaf style strings; harmless if FlatLaf isn't installed)
     public static JButton primary(JButton b) {
         b.putClientProperty("FlatLaf.style",

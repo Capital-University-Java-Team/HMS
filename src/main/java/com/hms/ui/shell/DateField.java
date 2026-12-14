@@ -6,12 +6,12 @@ import javax.swing.JTextField;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
-/** Text field for dates in yyyy-MM-dd format. */
 public class DateField extends JTextField {
 
     public DateField() {
         super(10);
-        setToolTipText("Format: yyyy-MM-dd (example: 2026-12-31)");
+        putClientProperty("JTextField.placeholderText", "yyyy-mm-dd");
+        setToolTipText("Format: yyyy-MM-dd");
     }
 
     /** @return the date, or null if the field is blank. */

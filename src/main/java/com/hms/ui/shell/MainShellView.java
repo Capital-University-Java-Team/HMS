@@ -5,7 +5,7 @@ import com.hms.domain.Role;
 import com.hms.domain.User;
 import com.hms.storage.*;
 // import app.ui.admin.AdminView;
-// import app.ui.appointments.AppointmentsView;
+ import com.hms.ui.appointments.AppointmentsView;
 // import app.ui.records.RecordsView;
 
 import javax.swing.*;
@@ -50,8 +50,8 @@ public class MainShellView extends JPanel {
         // ---- tabs by role
         JTabbedPane tabs = new JTabbedPane();
 
-        // AppointmentController apptCtrl = new AppointmentController(user, apptRepo, clock);
-        // tabs.addTab("Appointments", new AppointmentsView(user, apptCtrl, apptRepo, userRepo));
+         AppointmentController apptCtrl = new AppointmentController(user, apptRepo, clock);
+         tabs.addTab("Appointments", new AppointmentsView(user, apptCtrl, apptRepo, userRepo));
         
         // MedicalRecordController recCtrl = new MedicalRecordController(user, recordRepo);
         // tabs.addTab("Medical Records", new RecordsView(user, recCtrl, apptRepo, userRepo));

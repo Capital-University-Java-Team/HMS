@@ -1,7 +1,6 @@
 package com.hms.domain;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.UUID;
 
 public class MedicalRecord {
@@ -13,32 +12,32 @@ public class MedicalRecord {
   private String symptoms;
   private String diagnosis;
 
-  public MedicalRecord(String appointmentId, String patientId, String doctorIds, LocalDate visitDate, String symptoms, String diagnosis) {
+  public MedicalRecord(String appointmentId, String patientId, String doctorId, LocalDate visitDate, String symptoms, String diagnosis) {
     this(
         UUID.randomUUID().toString().substring(0, 8),
         appointmentId,
         patientId,
-        doctorIds,
+        doctorId,
         visitDate,
         symptoms,
         diagnosis
       );
   }
 
-  public MedicalRecord(String id, String appointmentId, String patientId, String doctorIds, LocalDate visitDate, String symptoms, String diagnosis) {
-    this.id = DomainException.requireNonBlank(id, "Enter medical record id you stuped");
-    this.patientId = DomainException.requireNonBlank(patientId, "Enter patient id you stuped");
-    this.doctorId = DomainException.requireNonBlank(doctorIds, "Enter doctor ids you stuped");
-    this.visitDate = DomainException.requireNonNull(visitDate, "Enter visit date you stuped");
-    this.symptoms = DomainException.requireNonBlank(symptoms, "Enter patient symptoms you stuped");
-    this.diagnosis = DomainException.requireNonBlank(diagnosis, "Enter patient diagnosis you stuped");
-    this.appointmentId = DomainException.requireNonBlank(appointmentId, "Enter appointment id you stuped");
+  public MedicalRecord(String id, String appointmentId, String patientId, String doctorId, LocalDate visitDate, String symptoms, String diagnosis) {
+    this.id = DomainException.requireNonBlank(id, "Medical record ID is required.");
+    this.appointmentId = DomainException.requireNonBlank(appointmentId, "Appointment ID is required.");
+    this.patientId = DomainException.requireNonBlank(patientId, "Patient ID is required.");
+    this.doctorId = DomainException.requireNonBlank(doctorId, "Doctor ID is required.");
+    this.visitDate = DomainException.requireNonNull(visitDate, "Visit date is required.");
+    this.symptoms = DomainException.requireNonBlank(symptoms, "Patient symptoms cannot be empty.");
+    this.diagnosis = DomainException.requireNonBlank(diagnosis, "Patient diagnosis cannot be empty.");
   }
 
   public void updateConsultationDetails(String newSymptoms, String newDiagnosis, LocalDate newVisitDate) {
-    this.symptoms = DomainException.requireNonBlank(newSymptoms, "Enter patient newSymptoms you stuped");
-    this.diagnosis = DomainException.requireNonBlank(newDiagnosis, "Enter patient newDiagnosis you stuped");
-    this.visitDate = DomainException.requireNonNull(newVisitDate, "Enter patient newVisitDate you stuped");
+    this.symptoms = DomainException.requireNonBlank(newSymptoms, "Updated symptoms cannot be empty.");
+    this.diagnosis = DomainException.requireNonBlank(newDiagnosis, "Updated diagnosis cannot be empty.");
+    this.visitDate = DomainException.requireNonNull(newVisitDate, "Updated visit date is required.");
   }
 
   public String getId() {
@@ -68,4 +67,18 @@ public class MedicalRecord {
   public String getDiagnosis() {
     return diagnosis;
   }
+
+  @Override
+  public String toString() {
+    return "MedicalRecord{" +
+        "id='" + id + '\'' +
+        ", appointmentId='" + appointmentId + '\'' +
+        ", patientId='" + patientId + '\'' +
+        ", doctorId='" + doctorId + '\'' +
+        ", visitDate=" + visitDate +
+        ", symptoms='" + symptoms + '\'' +
+        ", diagnosis='" + diagnosis + '\'' +
+        '}';
+  }
+
 }
